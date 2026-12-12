@@ -1,0 +1,1496 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  DISABLED
+}
+
+enum RoleStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum SessionStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum OrgUnitType {
+  COMPANY
+  DIVISION
+  DEPARTMENT
+  TEAM
+  COST_CENTER
+}
+
+enum LocationType {
+  OFFICE
+  WAREHOUSE
+  BRANCH
+  REMOTE
+}
+
+enum EmploymentStatus {
+  DRAFT
+  ACTIVE
+  ON_LEAVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+  TEMPORARY
+}
+
+enum AssignmentStatus {
+  PLANNED
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
+enum AttendanceSource {
+  MANUAL
+  WEB
+  MOBILE
+  BIOMETRIC
+  IMPORT
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  PARTIAL
+  LATE
+  ON_LEAVE
+}
+
+enum LeaveUnit {
+  DAY
+  HOUR
+}
+
+enum LeaveRequestStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PayrollComponentType {
+  EARNING
+  DEDUCTION
+  REIMBURSEMENT
+  EMPLOYER_CONTRIBUTION
+}
+
+enum PayrollCalculationMethod {
+  FIXED
+  VARIABLE
+  FORMULA
+}
+
+enum PayrollRunStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum VendorStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  POSTED
+  PARTIALLY_PAID
+  PAID
+  VOIDED
+}
+
+enum PaymentStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PROCESSED
+  FAILED
+  VOIDED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  CARD
+  CHECK
+  MOBILE_WALLET
+  OTHER
+}
+
+enum ExpenseClaimStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  REIMBURSED
+  CANCELLED
+}
+
+enum SubledgerSourceType {
+  INVOICE
+  PAYMENT
+  EXPENSE_CLAIM
+  PAYROLL_RUN
+  MANUAL
+}
+
+enum SubledgerEventStatus {
+  PENDING
+  POSTED
+  REVERSED
+  FAILED
+}
+
+enum AccountingPeriodStatus {
+  OPEN
+  CLOSED
+  LOCKED
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum NormalBalance {
+  DEBIT
+  CREDIT
+}
+
+enum JournalBatchStatus {
+  OPEN
+  POSTED
+  CLOSED
+}
+
+enum JournalStatus {
+  DRAFT
+  POSTED
+  REVERSED
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_CUSTOMER
+  RESOLVED
+  CLOSED
+  CANCELLED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketSource {
+  PORTAL
+  EMAIL
+  PHONE
+  CHAT
+  API
+  MANUAL
+}
+
+enum TicketCommentVisibility {
+  INTERNAL
+  PUBLIC
+}
+
+enum AttachmentOwnerType {
+  TICKET
+  TICKET_COMMENT
+  INVOICE
+  PAYMENT
+  EXPENSE_CLAIM
+  LEAVE_REQUEST
+  WORKFLOW_INSTANCE
+  EMPLOYEE
+  VENDOR
+  AI_SUGGESTION
+  GENERAL
+}
+
+enum AttachmentStatus {
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+enum WorkflowDefinitionStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+enum WorkflowInstanceStatus {
+  PENDING
+  IN_PROGRESS
+  APPROVED
+  REJECTED
+  SENT_BACK
+  CANCELLED
+  COMPLETED
+}
+
+enum WorkflowTaskType {
+  APPROVAL
+  REVIEW
+  ACTION
+  NOTIFICATION
+}
+
+enum WorkflowTaskStatus {
+  PENDING
+  IN_PROGRESS
+  APPROVED
+  REJECTED
+  SENT_BACK
+  CANCELLED
+}
+
+enum WorkflowActionType {
+  APPROVE
+  REJECT
+  SEND_BACK
+}
+
+enum ApproverStrategyType {
+  MANAGER
+  HR_MANAGER
+  FINANCE_MANAGER
+  ROLE
+  USER
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  STATUS_CHANGE
+  LOGIN
+  LOGOUT
+  APPROVE
+  REJECT
+  POST
+  REVERSE
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  PUSH
+  IN_APP
+  WEBHOOK
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  CANCELLED
+}
+
+enum NotificationAudienceType {
+  USER
+  EMPLOYEE
+  ROLE
+  ORG_UNIT
+  EXTERNAL
+}
+
+enum AiSuggestionType {
+  TICKET_CLASSIFICATION
+  DOCUMENT_EXTRACTION
+  ANOMALY_FLAG
+  HR_ASSISTANT
+  FINANCE_ASSISTANT
+  SUPPORT_ASSISTANT
+}
+
+enum AiSuggestionStatus {
+  GENERATED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  APPLIED
+  EXPIRED
+}
+
+enum AiSuggestionSourceType {
+  TICKET
+  INVOICE
+  PAYMENT
+  EXPENSE_CLAIM
+  EMPLOYEE
+  LEAVE_REQUEST
+  DOCUMENT
+  GENERAL
+}
+
+enum SystemEventStatus {
+  PENDING
+  PROCESSING
+  PUBLISHED
+  FAILED
+  DEAD_LETTER
+}
+
+model User {
+  id               String      @id @default(uuid())
+  email            String?     @unique
+  username         String?     @unique
+  passwordHash     String?     @map("password_hash")
+  displayName      String      @map("display_name")
+  status           UserStatus  @default(ACTIVE)
+  employeeId       String?     @unique @map("employee_id")
+  lastLoginAt      DateTime?   @map("last_login_at")
+  createdById      String?     @map("created_by_id")
+  updatedById      String?     @map("updated_by_id")
+  deletedAt        DateTime?   @map("deleted_at")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+  employee         Employee?   @relation("UserEmployee", fields: [employeeId], references: [id])
+  sessions         Session[]
+  userRoles        UserRole[]
+  createdAudits    AuditLog[]  @relation("AuditActorUser")
+  sentNotifications Notification[] @relation("NotificationRecipientUser")
+  reviewedSuggestions AiSuggestion[] @relation("AiSuggestionReviewer")
+  initiatedWorkflows WorkflowInstance[] @relation("WorkflowInitiator")
+  assignedWorkflowTasks WorkflowTask[] @relation("WorkflowTaskAssigneeUser")
+  completedWorkflowTasks WorkflowTask[] @relation("WorkflowTaskCompletedByUser")
+  ticketRequests   Ticket[]    @relation("TicketRequesterUser")
+  ticketAssignments Ticket[]   @relation("TicketAssignedUser")
+  ticketComments   TicketComment[] @relation("TicketCommentAuthorUser")
+  uploadedAttachments Attachment[] @relation("AttachmentUploaderUser")
+
+  @@index([status])
+  @@index([employeeId])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model Role {
+  id            String       @id @default(uuid())
+  code          String       @unique
+  name          String
+  description   String?
+  status        RoleStatus   @default(ACTIVE)
+  isSystem      Boolean      @default(false) @map("is_system")
+  createdById   String?      @map("created_by_id")
+  updatedById   String?      @map("updated_by_id")
+  deletedAt     DateTime?    @map("deleted_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  userRoles     UserRole[]
+  permissions   RolePermission[]
+  assignedWorkflowTasks WorkflowTask[] @relation("WorkflowTaskAssigneeRole")
+  assignedTickets Ticket[]   @relation("TicketAssignedRole")
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  code        String           @unique
+  name        String
+  description String?
+  module      String
+  action      String
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  roles       RolePermission[]
+
+  @@index([module, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String      @id @default(uuid())
+  roleId       String      @map("role_id")
+  permissionId String      @map("permission_id")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+  role         Role        @relation(fields: [roleId], references: [id])
+  permission   Permission  @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id           String     @id @default(uuid())
+  userId       String     @map("user_id")
+  roleId       String     @map("role_id")
+  orgUnitId    String?    @map("org_unit_id")
+  assignedAt   DateTime   @default(now()) @map("assigned_at")
+  expiresAt    DateTime?  @map("expires_at")
+  createdById  String?    @map("created_by_id")
+  updatedById  String?    @map("updated_by_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  user         User       @relation(fields: [userId], references: [id])
+  role         Role       @relation(fields: [roleId], references: [id])
+  orgUnit      OrgUnit?   @relation(fields: [orgUnitId], references: [id])
+
+  @@unique([userId, roleId, orgUnitId])
+  @@index([roleId])
+  @@index([orgUnitId])
+  @@index([expiresAt])
+  @@map("user_roles")
+}
+
+model Session {
+  id               String        @id @default(uuid())
+  userId           String        @map("user_id")
+  refreshTokenHash String        @unique @map("refresh_token_hash")
+  ipAddress        String?       @map("ip_address")
+  userAgent        String?       @map("user_agent")
+  expiresAt        DateTime      @map("expires_at")
+  lastSeenAt       DateTime?     @map("last_seen_at")
+  revokedAt        DateTime?     @map("revoked_at")
+  status           SessionStatus @default(ACTIVE)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  user             User          @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Location {
+  id            String         @id @default(uuid())
+  code          String         @unique
+  name          String
+  type          LocationType
+  addressLine1  String?        @map("address_line_1")
+  addressLine2  String?        @map("address_line_2")
+  city          String?
+  state         String?
+  country       String
+  postalCode    String?        @map("postal_code")
+  timezone      String?
+  metadata      Json?
+  createdById   String?        @map("created_by_id")
+  updatedById   String?        @map("updated_by_id")
+  deletedAt     DateTime?      @map("deleted_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  orgUnits      OrgUnit[]
+  positions     Position[]
+  assignments   EmployeeAssignment[]
+  attendanceLogs AttendanceLog[]
+
+  @@index([type])
+  @@index([deletedAt])
+  @@map("locations")
+}
+
+model OrgUnit {
+  id                 String      @id @default(uuid())
+  code               String      @unique
+  name               String
+  type               OrgUnitType
+  parentId           String?     @map("parent_id")
+  locationId         String?     @map("location_id")
+  managerEmployeeId  String?     @map("manager_employee_id")
+  createdById        String?     @map("created_by_id")
+  updatedById        String?     @map("updated_by_id")
+  deletedAt          DateTime?   @map("deleted_at")
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+  parent             OrgUnit?    @relation("OrgUnitHierarchy", fields: [parentId], references: [id])
+  children           OrgUnit[]   @relation("OrgUnitHierarchy")
+  location           Location?   @relation(fields: [locationId], references: [id])
+  managerEmployee    Employee?   @relation("OrgUnitManager", fields: [managerEmployeeId], references: [id])
+  roles              UserRole[]
+  positions          Position[]
+  assignments        EmployeeAssignment[]
+  payrollRuns        PayrollRun[]
+  tickets            Ticket[]
+
+  @@index([parentId])
+  @@index([locationId])
+  @@index([managerEmployeeId])
+  @@index([type])
+  @@index([deletedAt])
+  @@map("org_units")
+}
+
+model Employee {
+  id                    String               @id @default(uuid())
+  employeeNumber        String               @unique @map("employee_number")
+  firstName             String               @map("first_name")
+  lastName              String               @map("last_name")
+  preferredName         String?              @map("preferred_name")
+  workEmail             String?              @unique @map("work_email")
+  personalEmail         String?              @unique @map("personal_email")
+  phoneNumber           String?              @map("phone_number")
+  employmentStatus      EmploymentStatus     @default(DRAFT) @map("employment_status")
+  employmentType        EmploymentType       @default(FULL_TIME) @map("employment_type")
+  hireDate              DateTime?            @db.Date @map("hire_date")
+  terminationDate       DateTime?            @db.Date @map("termination_date")
+  dateOfBirth           DateTime?            @db.Date @map("date_of_birth")
+  createdById           String?              @map("created_by_id")
+  updatedById           String?              @map("updated_by_id")
+  deletedAt             DateTime?            @map("deleted_at")
+  createdAt             DateTime             @default(now()) @map("created_at")
+  updatedAt             DateTime             @updatedAt @map("updated_at")
+  user                  User?                @relation("UserEmployee")
+  managedOrgUnits       OrgUnit[]            @relation("OrgUnitManager")
+  assignments           EmployeeAssignment[] @relation("EmployeeAssignments")
+  managedAssignments    EmployeeAssignment[] @relation("AssignmentManager")
+  attendanceLogs        AttendanceLog[]
+  leaveBalances         LeaveBalance[]
+  leaveRequests         LeaveRequest[]       @relation("LeaveRequestEmployee")
+  approvedLeaveRequests LeaveRequest[]       @relation("LeaveRequestApprover")
+  expenseClaims         ExpenseClaim[]
+  ticketRequests        Ticket[]             @relation("TicketRequesterEmployee")
+  workflowTasks         WorkflowTask[]       @relation("WorkflowTaskAssigneeEmployee")
+  notifications         Notification[]       @relation("NotificationRecipientEmployee")
+
+  @@index([employmentStatus])
+  @@index([deletedAt])
+  @@map("employees")
+}
+
+model Position {
+  id                String               @id @default(uuid())
+  code              String               @unique
+  title             String
+  orgUnitId         String               @map("org_unit_id")
+  locationId        String?              @map("location_id")
+  parentPositionId  String?              @map("parent_position_id")
+  isActive          Boolean              @default(true) @map("is_active")
+  headcount         Int                  @default(1)
+  createdById       String?              @map("created_by_id")
+  updatedById       String?              @map("updated_by_id")
+  deletedAt         DateTime?            @map("deleted_at")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+  orgUnit           OrgUnit              @relation(fields: [orgUnitId], references: [id])
+  location          Location?            @relation(fields: [locationId], references: [id])
+  parentPosition    Position?            @relation("PositionHierarchy", fields: [parentPositionId], references: [id])
+  childPositions    Position[]           @relation("PositionHierarchy")
+  assignments       EmployeeAssignment[]
+
+  @@index([orgUnitId, isActive])
+  @@index([locationId])
+  @@index([parentPositionId])
+  @@index([deletedAt])
+  @@map("positions")
+}
+
+model EmployeeAssignment {
+  id                String            @id @default(uuid())
+  employeeId        String            @map("employee_id")
+  orgUnitId         String            @map("org_unit_id")
+  positionId        String            @map("position_id")
+  managerEmployeeId String?           @map("manager_employee_id")
+  locationId        String?           @map("location_id")
+  status            AssignmentStatus  @default(PLANNED)
+  isPrimary         Boolean           @default(true) @map("is_primary")
+  effectiveFrom     DateTime          @db.Date @map("effective_from")
+  effectiveTo       DateTime?         @db.Date @map("effective_to")
+  note              String?
+  createdById       String?           @map("created_by_id")
+  updatedById       String?           @map("updated_by_id")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  employee          Employee          @relation("EmployeeAssignments", fields: [employeeId], references: [id])
+  orgUnit           OrgUnit           @relation(fields: [orgUnitId], references: [id])
+  position          Position          @relation(fields: [positionId], references: [id])
+  managerEmployee   Employee?         @relation("AssignmentManager", fields: [managerEmployeeId], references: [id])
+  location          Location?         @relation(fields: [locationId], references: [id])
+  attendanceLogs    AttendanceLog[]
+
+  @@unique([employeeId, effectiveFrom, positionId])
+  @@index([orgUnitId, effectiveFrom])
+  @@index([positionId, effectiveFrom])
+  @@index([managerEmployeeId])
+  @@index([locationId])
+  @@index([status, isPrimary])
+  @@index([effectiveFrom, effectiveTo])
+  @@map("employee_assignments")
+}
+
+model AttendanceLog {
+  id             String             @id @default(uuid())
+  employeeId     String             @map("employee_id")
+  assignmentId   String?            @map("assignment_id")
+  locationId     String?            @map("location_id")
+  attendanceDate DateTime           @db.Date @map("attendance_date")
+  checkInAt      DateTime?          @map("check_in_at")
+  checkOutAt     DateTime?          @map("check_out_at")
+  source         AttendanceSource   @default(MANUAL)
+  status         AttendanceStatus   @default(PRESENT)
+  note           String?
+  createdById    String?            @map("created_by_id")
+  updatedById    String?            @map("updated_by_id")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  employee       Employee           @relation(fields: [employeeId], references: [id])
+  assignment     EmployeeAssignment? @relation(fields: [assignmentId], references: [id])
+  location       Location?          @relation(fields: [locationId], references: [id])
+
+  @@index([employeeId, attendanceDate])
+  @@index([assignmentId])
+  @@index([locationId])
+  @@index([status])
+  @@map("attendance_logs")
+}
+
+model LeaveType {
+  id                    String          @id @default(uuid())
+  code                  String          @unique
+  name                  String
+  unit                  LeaveUnit       @default(DAY)
+  isPaid                Boolean         @default(true) @map("is_paid")
+  requiresApproval      Boolean         @default(true) @map("requires_approval")
+  allowNegativeBalance  Boolean         @default(false) @map("allow_negative_balance")
+  defaultAllocation     Decimal?        @db.Decimal(10, 2) @map("default_allocation")
+  note                  String?
+  createdById           String?         @map("created_by_id")
+  updatedById           String?         @map("updated_by_id")
+  deletedAt             DateTime?       @map("deleted_at")
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+  leaveBalances         LeaveBalance[]
+  leaveRequests         LeaveRequest[]
+
+  @@index([deletedAt])
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id               String    @id @default(uuid())
+  employeeId       String    @map("employee_id")
+  leaveTypeId      String    @map("leave_type_id")
+  periodStart      DateTime  @db.Date @map("period_start")
+  periodEnd        DateTime  @db.Date @map("period_end")
+  openingBalance   Decimal   @db.Decimal(10, 2) @map("opening_balance")
+  accruedAmount    Decimal   @db.Decimal(10, 2) @map("accrued_amount")
+  usedAmount       Decimal   @db.Decimal(10, 2) @map("used_amount")
+  adjustedAmount   Decimal   @db.Decimal(10, 2) @default(0) @map("adjusted_amount")
+  closingBalance   Decimal   @db.Decimal(10, 2) @map("closing_balance")
+  createdById      String?   @map("created_by_id")
+  updatedById      String?   @map("updated_by_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  employee         Employee  @relation(fields: [employeeId], references: [id])
+  leaveType        LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@unique([employeeId, leaveTypeId, periodStart, periodEnd])
+  @@index([leaveTypeId])
+  @@index([periodStart, periodEnd])
+  @@map("leave_balances")
+}
+
+model LeaveRequest {
+  id                  String              @id @default(uuid())
+  employeeId          String              @map("employee_id")
+  leaveTypeId         String              @map("leave_type_id")
+  approverEmployeeId  String?             @map("approver_employee_id")
+  workflowInstanceId  String?             @unique @map("workflow_instance_id")
+  startDate           DateTime            @db.Date @map("start_date")
+  endDate             DateTime            @db.Date @map("end_date")
+  totalUnits          Decimal             @db.Decimal(10, 2) @map("total_units")
+  reason              String?
+  status              LeaveRequestStatus  @default(DRAFT)
+  requestedAt         DateTime?           @map("requested_at")
+  decidedAt           DateTime?           @map("decided_at")
+  createdById         String?             @map("created_by_id")
+  updatedById         String?             @map("updated_by_id")
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+  employee            Employee            @relation("LeaveRequestEmployee", fields: [employeeId], references: [id])
+  leaveType           LeaveType           @relation(fields: [leaveTypeId], references: [id])
+  approverEmployee    Employee?           @relation("LeaveRequestApprover", fields: [approverEmployeeId], references: [id])
+  workflowInstance    WorkflowInstance?   @relation(fields: [workflowInstanceId], references: [id])
+
+  @@index([employeeId, status])
+  @@index([leaveTypeId])
+  @@index([approverEmployeeId])
+  @@index([startDate, endDate])
+  @@map("leave_requests")
+}
+
+model PayrollComponent {
+  id                 String                    @id @default(uuid())
+  code               String                    @unique
+  name               String
+  type               PayrollComponentType
+  calculationMethod  PayrollCalculationMethod  @map("calculation_method")
+  isTaxable          Boolean                   @default(false) @map("is_taxable")
+  note               String?
+  createdById        String?                   @map("created_by_id")
+  updatedById        String?                   @map("updated_by_id")
+  deletedAt          DateTime?                 @map("deleted_at")
+  createdAt          DateTime                  @default(now()) @map("created_at")
+  updatedAt          DateTime                  @updatedAt @map("updated_at")
+
+  @@index([type])
+  @@index([deletedAt])
+  @@map("payroll_components")
+}
+
+model PayrollRun {
+  id                 String               @id @default(uuid())
+  code               String               @unique
+  orgUnitId          String?              @map("org_unit_id")
+  accountingPeriodId String?              @map("accounting_period_id")
+  workflowInstanceId String?              @unique @map("workflow_instance_id")
+  payPeriodStart     DateTime             @db.Date @map("pay_period_start")
+  payPeriodEnd       DateTime             @db.Date @map("pay_period_end")
+  paymentDate        DateTime?            @db.Date @map("payment_date")
+  status             PayrollRunStatus     @default(DRAFT)
+  note               String?
+  createdById        String?              @map("created_by_id")
+  updatedById        String?              @map("updated_by_id")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  orgUnit            OrgUnit?             @relation(fields: [orgUnitId], references: [id])
+  accountingPeriod   AccountingPeriod?    @relation(fields: [accountingPeriodId], references: [id])
+  workflowInstance   WorkflowInstance?    @relation(fields: [workflowInstanceId], references: [id])
+  subledgerEvents    SubledgerEvent[]
+
+  @@index([orgUnitId])
+  @@index([accountingPeriodId])
+  @@index([status])
+  @@index([payPeriodStart, payPeriodEnd])
+  @@map("payroll_runs")
+}
+
+model Vendor {
+  id              String         @id @default(uuid())
+  code            String         @unique
+  name            String
+  taxId           String?        @map("tax_id")
+  email           String?
+  phoneNumber     String?        @map("phone_number")
+  addressLine1    String?        @map("address_line_1")
+  addressLine2    String?        @map("address_line_2")
+  city            String?
+  state           String?
+  country         String?
+  postalCode      String?        @map("postal_code")
+  status          VendorStatus   @default(ACTIVE)
+  note            String?
+  createdById     String?        @map("created_by_id")
+  updatedById     String?        @map("updated_by_id")
+  deletedAt       DateTime?      @map("deleted_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  invoices        Invoice[]
+  payments        Payment[]
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("vendors")
+}
+
+model AccountingPeriod {
+  id             String                  @id @default(uuid())
+  code           String                  @unique
+  name           String
+  startDate      DateTime                @db.Date @map("start_date")
+  endDate        DateTime                @db.Date @map("end_date")
+  status         AccountingPeriodStatus  @default(OPEN)
+  closedAt       DateTime?               @map("closed_at")
+  closedById     String?                 @map("closed_by_id")
+  createdById    String?                 @map("created_by_id")
+  updatedById    String?                 @map("updated_by_id")
+  createdAt      DateTime                @default(now()) @map("created_at")
+  updatedAt      DateTime                @updatedAt @map("updated_at")
+  payrollRuns    PayrollRun[]
+  invoices       Invoice[]
+  payments       Payment[]
+  expenseClaims  ExpenseClaim[]
+  subledgerEvents SubledgerEvent[]
+  journalBatches JournalBatch[]
+  journals       Journal[]
+
+  @@index([status])
+  @@index([startDate, endDate])
+  @@map("accounting_periods")
+}
+
+model Invoice {
+  id                 String              @id @default(uuid())
+  vendorId           String              @map("vendor_id")
+  accountingPeriodId String?             @map("accounting_period_id")
+  workflowInstanceId String?             @unique @map("workflow_instance_id")
+  invoiceNumber      String              @map("invoice_number")
+  issueDate          DateTime            @db.Date @map("issue_date")
+  dueDate            DateTime?           @db.Date @map("due_date")
+  currencyCode       String              @map("currency_code")
+  status             InvoiceStatus       @default(DRAFT)
+  subtotalAmount     Decimal             @db.Decimal(18, 2) @map("subtotal_amount")
+  taxAmount          Decimal             @db.Decimal(18, 2) @default(0) @map("tax_amount")
+  totalAmount        Decimal             @db.Decimal(18, 2) @map("total_amount")
+  outstandingAmount  Decimal             @db.Decimal(18, 2) @map("outstanding_amount")
+  referenceCode      String?             @map("reference_code")
+  note               String?
+  createdById        String?             @map("created_by_id")
+  updatedById        String?             @map("updated_by_id")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  vendor             Vendor              @relation(fields: [vendorId], references: [id])
+  accountingPeriod   AccountingPeriod?   @relation(fields: [accountingPeriodId], references: [id])
+  workflowInstance   WorkflowInstance?   @relation(fields: [workflowInstanceId], references: [id])
+  payments           Payment[]
+  subledgerEvents    SubledgerEvent[]
+
+  @@unique([vendorId, invoiceNumber])
+  @@index([accountingPeriodId])
+  @@index([status, dueDate])
+  @@index([issueDate])
+  @@map("invoices")
+}
+
+model Payment {
+  id                 String            @id @default(uuid())
+  vendorId           String?           @map("vendor_id")
+  invoiceId          String?           @map("invoice_id")
+  accountingPeriodId String?           @map("accounting_period_id")
+  workflowInstanceId String?           @unique @map("workflow_instance_id")
+  paymentNumber      String            @unique @map("payment_number")
+  paymentDate        DateTime          @db.Date @map("payment_date")
+  currencyCode       String            @map("currency_code")
+  amount             Decimal           @db.Decimal(18, 2)
+  method             PaymentMethod
+  status             PaymentStatus     @default(DRAFT)
+  referenceCode      String?           @map("reference_code")
+  note               String?
+  createdById        String?           @map("created_by_id")
+  updatedById        String?           @map("updated_by_id")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  vendor             Vendor?           @relation(fields: [vendorId], references: [id])
+  invoice            Invoice?          @relation(fields: [invoiceId], references: [id])
+  accountingPeriod   AccountingPeriod? @relation(fields: [accountingPeriodId], references: [id])
+  workflowInstance   WorkflowInstance? @relation(fields: [workflowInstanceId], references: [id])
+  subledgerEvents    SubledgerEvent[]
+
+  @@index([vendorId])
+  @@index([invoiceId])
+  @@index([accountingPeriodId])
+  @@index([status, paymentDate])
+  @@map("payments")
+}
+
+model ExpenseClaim {
+  id                 String              @id @default(uuid())
+  employeeId         String              @map("employee_id")
+  accountingPeriodId String?             @map("accounting_period_id")
+  workflowInstanceId String?             @unique @map("workflow_instance_id")
+  claimNumber        String              @unique @map("claim_number")
+  title              String
+  description        String?
+  expenseDate        DateTime?           @db.Date @map("expense_date")
+  currencyCode       String              @map("currency_code")
+  totalAmount        Decimal             @db.Decimal(18, 2) @map("total_amount")
+  status             ExpenseClaimStatus  @default(DRAFT)
+  submittedAt        DateTime?           @map("submitted_at")
+  decidedAt          DateTime?           @map("decided_at")
+  note               String?
+  createdById        String?             @map("created_by_id")
+  updatedById        String?             @map("updated_by_id")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  employee           Employee            @relation(fields: [employeeId], references: [id])
+  accountingPeriod   AccountingPeriod?   @relation(fields: [accountingPeriodId], references: [id])
+  workflowInstance   WorkflowInstance?   @relation(fields: [workflowInstanceId], references: [id])
+  subledgerEvents    SubledgerEvent[]
+
+  @@index([employeeId, status])
+  @@index([accountingPeriodId])
+  @@index([submittedAt])
+  @@map("expense_claims")
+}
+
+model SubledgerEvent {
+  id                 String               @id @default(uuid())
+  eventNumber        String               @unique @map("event_number")
+  sourceType         SubledgerSourceType  @map("source_type")
+  sourceId           String               @map("source_id")
+  invoiceId          String?              @map("invoice_id")
+  paymentId          String?              @map("payment_id")
+  expenseClaimId     String?              @map("expense_claim_id")
+  payrollRunId       String?              @map("payroll_run_id")
+  journalId          String?              @map("journal_id")
+  accountingPeriodId String?              @map("accounting_period_id")
+  eventDate          DateTime             @db.Date @map("event_date")
+  currencyCode       String               @map("currency_code")
+  amount             Decimal              @db.Decimal(18, 2)
+  status             SubledgerEventStatus @default(PENDING)
+  payload            Json?
+  referenceCode      String?              @map("reference_code")
+  createdById        String?              @map("created_by_id")
+  updatedById        String?              @map("updated_by_id")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  invoice            Invoice?             @relation(fields: [invoiceId], references: [id])
+  payment            Payment?             @relation(fields: [paymentId], references: [id])
+  expenseClaim       ExpenseClaim?        @relation(fields: [expenseClaimId], references: [id])
+  payrollRun         PayrollRun?          @relation(fields: [payrollRunId], references: [id])
+  journal            Journal?             @relation(fields: [journalId], references: [id])
+  accountingPeriod   AccountingPeriod?    @relation(fields: [accountingPeriodId], references: [id])
+
+  @@index([sourceType, sourceId])
+  @@index([invoiceId])
+  @@index([paymentId])
+  @@index([expenseClaimId])
+  @@index([payrollRunId])
+  @@index([journalId])
+  @@index([accountingPeriodId])
+  @@index([status, eventDate])
+  @@map("subledger_events")
+}
+
+model ChartOfAccount {
+  id               String            @id @default(uuid())
+  code             String            @unique
+  name             String
+  type             AccountType
+  normalBalance    NormalBalance     @map("normal_balance")
+  parentAccountId  String?           @map("parent_account_id")
+  isControlAccount Boolean           @default(false) @map("is_control_account")
+  isActive         Boolean           @default(true) @map("is_active")
+  createdById      String?           @map("created_by_id")
+  updatedById      String?           @map("updated_by_id")
+  deletedAt        DateTime?         @map("deleted_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  parentAccount    ChartOfAccount?   @relation("ChartOfAccountHierarchy", fields: [parentAccountId], references: [id])
+  childAccounts    ChartOfAccount[]  @relation("ChartOfAccountHierarchy")
+  journalLines     JournalLine[]
+
+  @@index([parentAccountId])
+  @@index([type, isActive])
+  @@index([deletedAt])
+  @@map("chart_of_accounts")
+}
+
+model JournalBatch {
+  id                 String            @id @default(uuid())
+  batchNumber        String            @unique @map("batch_number")
+  accountingPeriodId String?           @map("accounting_period_id")
+  status             JournalBatchStatus @default(OPEN)
+  description        String?
+  postedAt           DateTime?         @map("posted_at")
+  createdById        String?           @map("created_by_id")
+  updatedById        String?           @map("updated_by_id")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  accountingPeriod   AccountingPeriod? @relation(fields: [accountingPeriodId], references: [id])
+  journals           Journal[]
+
+  @@index([accountingPeriodId])
+  @@index([status])
+  @@map("journal_batches")
+}
+
+model Journal {
+  id                  String            @id @default(uuid())
+  journalNumber       String            @unique @map("journal_number")
+  batchId             String?           @map("batch_id")
+  accountingPeriodId  String?           @map("accounting_period_id")
+  workflowInstanceId  String?           @unique @map("workflow_instance_id")
+  reversesJournalId   String?           @unique @map("reverses_journal_id")
+  journalDate         DateTime          @db.Date @map("journal_date")
+  effectiveDate       DateTime          @db.Date @map("effective_date")
+  currencyCode        String            @map("currency_code")
+  status              JournalStatus     @default(DRAFT)
+  description         String?
+  sourceType          String?           @map("source_type")
+  sourceId            String?           @map("source_id")
+  postedAt            DateTime?         @map("posted_at")
+  postedById          String?           @map("posted_by_id")
+  createdById         String?           @map("created_by_id")
+  updatedById         String?           @map("updated_by_id")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  batch               JournalBatch?     @relation(fields: [batchId], references: [id])
+  accountingPeriod    AccountingPeriod? @relation(fields: [accountingPeriodId], references: [id])
+  workflowInstance    WorkflowInstance? @relation(fields: [workflowInstanceId], references: [id])
+  reversesJournal     Journal?          @relation("JournalReversal", fields: [reversesJournalId], references: [id])
+  reversedByJournal   Journal?          @relation("JournalReversal")
+  lines               JournalLine[]
+  subledgerEvents     SubledgerEvent[]
+
+  @@index([batchId])
+  @@index([accountingPeriodId])
+  @@index([status, journalDate])
+  @@index([sourceType, sourceId])
+  @@map("journals")
+}
+
+model JournalLine {
+  id              String         @id @default(uuid())
+  journalId       String         @map("journal_id")
+  lineNumber      Int            @map("line_number")
+  accountId       String         @map("account_id")
+  orgUnitId       String?        @map("org_unit_id")
+  employeeId      String?        @map("employee_id")
+  vendorId        String?        @map("vendor_id")
+  description     String?
+  debitAmount     Decimal        @db.Decimal(18, 2) @default(0) @map("debit_amount")
+  creditAmount    Decimal        @db.Decimal(18, 2) @default(0) @map("credit_amount")
+  referenceCode   String?        @map("reference_code")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  journal         Journal        @relation(fields: [journalId], references: [id])
+  account         ChartOfAccount @relation(fields: [accountId], references: [id])
+
+  @@unique([journalId, lineNumber])
+  @@index([accountId])
+  @@index([orgUnitId])
+  @@index([employeeId])
+  @@index([vendorId])
+  @@map("journal_lines")
+}
+
+model SlaPolicy {
+  id                    String    @id @default(uuid())
+  code                  String    @unique
+  name                  String
+  description           String?
+  firstResponseMinutes  Int       @map("first_response_minutes")
+  resolutionMinutes     Int       @map("resolution_minutes")
+  isActive              Boolean   @default(true) @map("is_active")
+  createdById           String?   @map("created_by_id")
+  updatedById           String?   @map("updated_by_id")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  tickets               Ticket[]
+
+  @@index([isActive])
+  @@map("sla_policies")
+}
+
+model Ticket {
+  id                  String            @id @default(uuid())
+  ticketNumber        String            @unique @map("ticket_number")
+  requesterUserId     String?           @map("requester_user_id")
+  requesterEmployeeId String?           @map("requester_employee_id")
+  assignedToUserId    String?           @map("assigned_to_user_id")
+  assignedToRoleId    String?           @map("assigned_to_role_id")
+  orgUnitId           String?           @map("org_unit_id")
+  slaPolicyId         String?           @map("sla_policy_id")
+  workflowInstanceId  String?           @unique @map("workflow_instance_id")
+  subject             String
+  description         String?
+  status              TicketStatus      @default(OPEN)
+  priority            TicketPriority    @default(MEDIUM)
+  source              TicketSource      @default(PORTAL)
+  categoryCode        String?           @map("category_code")
+  firstResponseDueAt  DateTime?         @map("first_response_due_at")
+  resolutionDueAt     DateTime?         @map("resolution_due_at")
+  closedAt            DateTime?         @map("closed_at")
+  createdById         String?           @map("created_by_id")
+  updatedById         String?           @map("updated_by_id")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  requesterUser       User?             @relation("TicketRequesterUser", fields: [requesterUserId], references: [id])
+  requesterEmployee   Employee?         @relation("TicketRequesterEmployee", fields: [requesterEmployeeId], references: [id])
+  assignedToUser      User?             @relation("TicketAssignedUser", fields: [assignedToUserId], references: [id])
+  assignedToRole      Role?             @relation("TicketAssignedRole", fields: [assignedToRoleId], references: [id])
+  orgUnit             OrgUnit?          @relation(fields: [orgUnitId], references: [id])
+  slaPolicy           SlaPolicy?        @relation(fields: [slaPolicyId], references: [id])
+  workflowInstance    WorkflowInstance? @relation(fields: [workflowInstanceId], references: [id])
+  comments            TicketComment[]
+
+  @@index([requesterUserId])
+  @@index([requesterEmployeeId])
+  @@index([assignedToUserId])
+  @@index([assignedToRoleId])
+  @@index([orgUnitId])
+  @@index([slaPolicyId])
+  @@index([status, priority])
+  @@index([source])
+  @@index([resolutionDueAt])
+  @@map("tickets")
+}
+
+model TicketComment {
+  id            String                   @id @default(uuid())
+  ticketId      String                   @map("ticket_id")
+  authorUserId  String?                  @map("author_user_id")
+  body          String
+  visibility    TicketCommentVisibility  @default(INTERNAL)
+  createdById   String?                  @map("created_by_id")
+  updatedById   String?                  @map("updated_by_id")
+  createdAt     DateTime                 @default(now()) @map("created_at")
+  updatedAt     DateTime                 @updatedAt @map("updated_at")
+  ticket        Ticket                   @relation(fields: [ticketId], references: [id])
+  authorUser    User?                    @relation("TicketCommentAuthorUser", fields: [authorUserId], references: [id])
+
+  @@index([ticketId, createdAt])
+  @@index([authorUserId])
+  @@map("ticket_comments")
+}
+
+model Attachment {
+  id               String               @id @default(uuid())
+  ownerType        AttachmentOwnerType  @map("owner_type")
+  ownerId          String               @map("owner_id")
+  fileName         String               @map("file_name")
+  originalFileName String?              @map("original_file_name")
+  objectKey        String               @unique @map("object_key")
+  contentType      String               @map("content_type")
+  sizeBytes        Int                  @map("size_bytes")
+  checksum         String?
+  status           AttachmentStatus     @default(ACTIVE)
+  uploadedByUserId String?              @map("uploaded_by_user_id")
+  metadata         Json?
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+  uploadedByUser   User?                @relation("AttachmentUploaderUser", fields: [uploadedByUserId], references: [id])
+
+  @@index([ownerType, ownerId])
+  @@index([uploadedByUserId])
+  @@index([status])
+  @@map("attachments")
+}
+
+model WorkflowDefinition {
+  id               String                    @id @default(uuid())
+  code             String
+  version          Int                       @default(1)
+  name             String
+  description      String?
+  entityType       String?                   @map("entity_type")
+  triggerEvent     String?                   @map("trigger_event")
+  status           WorkflowDefinitionStatus  @default(DRAFT)
+  definition       Json
+  createdById      String?                   @map("created_by_id")
+  updatedById      String?                   @map("updated_by_id")
+  createdAt        DateTime                  @default(now()) @map("created_at")
+  updatedAt        DateTime                  @updatedAt @map("updated_at")
+  instances        WorkflowInstance[]
+  steps            WorkflowDefinitionStep[]
+
+  @@unique([code, version])
+  @@index([entityType, status])
+  @@map("workflow_definitions")
+}
+
+model WorkflowDefinitionStep {
+  id                   String                @id @default(uuid())
+  definitionId         String                @map("definition_id")
+  stepKey              String                @map("step_key")
+  stepName             String                @map("step_name")
+  stepOrder            Int                   @map("step_order")
+  approverStrategyType ApproverStrategyType  @map("approver_strategy_type")
+  isRequired           Boolean               @default(true) @map("is_required")
+  allowSendBack        Boolean               @default(true) @map("allow_send_back")
+  slaMinutes           Int?                  @map("sla_minutes")
+  metadata             Json?
+  createdById          String?               @map("created_by_id")
+  updatedById          String?               @map("updated_by_id")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  definition           WorkflowDefinition    @relation(fields: [definitionId], references: [id])
+  approvalChainRules   ApprovalChainRule[]
+  escalationRules      WorkflowEscalationRule[]
+  tasks                WorkflowTask[]
+
+  @@unique([definitionId, stepKey])
+  @@unique([definitionId, stepOrder])
+  @@index([approverStrategyType])
+  @@map("workflow_definition_steps")
+}
+
+model ApprovalChainRule {
+  id               String                @id @default(uuid())
+  stepId           String                @map("step_id")
+  strategyType     ApproverStrategyType  @map("strategy_type")
+  roleCode         String?               @map("role_code")
+  userId           String?               @map("user_id")
+  metadata         Json?
+  createdById      String?               @map("created_by_id")
+  updatedById      String?               @map("updated_by_id")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+  step             WorkflowDefinitionStep @relation(fields: [stepId], references: [id])
+
+  @@index([strategyType])
+  @@index([roleCode])
+  @@index([userId])
+  @@map("approval_chain_rules")
+}
+
+model WorkflowInstance {
+  id                String                  @id @default(uuid())
+  definitionId      String                  @map("definition_id")
+  entityType        String                  @map("entity_type")
+  entityId          String                  @map("entity_id")
+  status            WorkflowInstanceStatus  @default(PENDING)
+  initiatedByUserId String?                 @map("initiated_by_user_id")
+  currentStepKey    String?                 @map("current_step_key")
+  context           Json?
+  startedAt         DateTime?               @map("started_at")
+  completedAt       DateTime?               @map("completed_at")
+  cancelledAt       DateTime?               @map("cancelled_at")
+  createdById       String?                 @map("created_by_id")
+  updatedById       String?                 @map("updated_by_id")
+  createdAt         DateTime                @default(now()) @map("created_at")
+  updatedAt         DateTime                @updatedAt @map("updated_at")
+  definition        WorkflowDefinition      @relation(fields: [definitionId], references: [id])
+  initiatedByUser   User?                   @relation("WorkflowInitiator", fields: [initiatedByUserId], references: [id])
+  tasks             WorkflowTask[]
+  taskActions       WorkflowTaskAction[]
+  leaveRequest      LeaveRequest?
+  payrollRun        PayrollRun?
+  invoice           Invoice?
+  payment           Payment?
+  expenseClaim      ExpenseClaim?
+  journal           Journal?
+  ticket            Ticket?
+  aiSuggestions     AiSuggestion[]
+
+  @@index([definitionId])
+  @@index([entityType, entityId])
+  @@index([status])
+  @@index([initiatedByUserId])
+  @@map("workflow_instances")
+}
+
+model WorkflowTask {
+  id                  String              @id @default(uuid())
+  instanceId          String              @map("instance_id")
+  definitionStepId    String?             @map("definition_step_id")
+  taskKey             String              @map("task_key")
+  taskName            String              @map("task_name")
+  taskType            WorkflowTaskType    @map("task_type")
+  status              WorkflowTaskStatus  @default(PENDING)
+  assigneeUserId      String?             @map("assignee_user_id")
+  assigneeRoleId      String?             @map("assignee_role_id")
+  assigneeEmployeeId  String?             @map("assignee_employee_id")
+  dueAt               DateTime?           @map("due_at")
+  completedAt         DateTime?           @map("completed_at")
+  completedByUserId   String?             @map("completed_by_user_id")
+  decisionCode        String?             @map("decision_code")
+  escalationLevel     Int                 @default(0) @map("escalation_level")
+  metadata            Json?
+  createdById         String?             @map("created_by_id")
+  updatedById         String?             @map("updated_by_id")
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+  instance            WorkflowInstance    @relation(fields: [instanceId], references: [id])
+  definitionStep      WorkflowDefinitionStep? @relation(fields: [definitionStepId], references: [id])
+  assigneeUser        User?               @relation("WorkflowTaskAssigneeUser", fields: [assigneeUserId], references: [id])
+  assigneeRole        Role?               @relation("WorkflowTaskAssigneeRole", fields: [assigneeRoleId], references: [id])
+  assigneeEmployee    Employee?           @relation("WorkflowTaskAssigneeEmployee", fields: [assigneeEmployeeId], references: [id])
+  completedByUser     User?               @relation("WorkflowTaskCompletedByUser", fields: [completedByUserId], references: [id])
+  actions             WorkflowTaskAction[]
+
+  @@unique([instanceId, taskKey])
+  @@index([definitionStepId])
+  @@index([status, dueAt])
+  @@index([assigneeUserId])
+  @@index([assigneeRoleId])
+  @@index([assigneeEmployeeId])
+  @@index([completedByUserId])
+  @@map("workflow_tasks")
+}
+
+model WorkflowTaskAction {
+  id             String             @id @default(uuid())
+  taskId         String             @map("task_id")
+  instanceId     String             @map("instance_id")
+  actionType     WorkflowActionType @map("action_type")
+  actedByUserId  String             @map("acted_by_user_id")
+  comment        String?
+  actedAt        DateTime           @default(now()) @map("acted_at")
+  metadata       Json?
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  task           WorkflowTask       @relation(fields: [taskId], references: [id])
+  instance       WorkflowInstance   @relation(fields: [instanceId], references: [id])
+
+  @@index([taskId, actedAt])
+  @@index([instanceId, actedAt])
+  @@index([actedByUserId])
+  @@map("workflow_task_actions")
+}
+
+model WorkflowEscalationRule {
+  id                  String                 @id @default(uuid())
+  stepId              String                 @map("step_id")
+  reminderAfterMinutes Int?                  @map("reminder_after_minutes")
+  escalateAfterMinutes Int?                  @map("escalate_after_minutes")
+  escalateToRoleCode  String?                @map("escalate_to_role_code")
+  escalateToUserId    String?                @map("escalate_to_user_id")
+  metadata            Json?
+  createdById         String?                @map("created_by_id")
+  updatedById         String?                @map("updated_by_id")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+  step                WorkflowDefinitionStep @relation(fields: [stepId], references: [id])
+
+  @@index([stepId])
+  @@index([escalateToRoleCode])
+  @@index([escalateToUserId])
+  @@map("workflow_escalation_rules")
+}
+
+model AuditLog {
+  id             String       @id @default(uuid())
+  actorUserId    String?      @map("actor_user_id")
+  actorEmployeeId String?     @map("actor_employee_id")
+  action         AuditAction
+  entityType     String       @map("entity_type")
+  entityId       String       @map("entity_id")
+  beforeState    Json?        @map("before_state")
+  afterState     Json?        @map("after_state")
+  ipAddress      String?      @map("ip_address")
+  userAgent      String?      @map("user_agent")
+  correlationId  String?      @map("correlation_id")
+  note           String?
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  actorUser      User?        @relation("AuditActorUser", fields: [actorUserId], references: [id])
+
+  @@index([actorUserId])
+  @@index([entityType, entityId])
+  @@index([action, createdAt])
+  @@index([correlationId])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id                  String                    @id @default(uuid())
+  recipientUserId     String?                   @map("recipient_user_id")
+  recipientEmployeeId String?                   @map("recipient_employee_id")
+  audienceType        NotificationAudienceType  @map("audience_type")
+  audienceId          String?                   @map("audience_id")
+  channel             NotificationChannel
+  status              NotificationStatus        @default(PENDING)
+  subject             String?
+  body                String?
+  templateCode        String?                   @map("template_code")
+  providerMessageId   String?                   @map("provider_message_id")
+  payload             Json?
+  relatedEntityType   String?                   @map("related_entity_type")
+  relatedEntityId     String?                   @map("related_entity_id")
+  scheduledFor        DateTime?                 @map("scheduled_for")
+  sentAt              DateTime?                 @map("sent_at")
+  deliveredAt         DateTime?                 @map("delivered_at")
+  readAt              DateTime?                 @map("read_at")
+  failedAt            DateTime?                 @map("failed_at")
+  errorMessage        String?                   @map("error_message")
+  createdById         String?                   @map("created_by_id")
+  updatedById         String?                   @map("updated_by_id")
+  createdAt           DateTime                  @default(now()) @map("created_at")
+  updatedAt           DateTime                  @updatedAt @map("updated_at")
+  recipientUser       User?                     @relation("NotificationRecipientUser", fields: [recipientUserId], references: [id])
+  recipientEmployee   Employee?                 @relation("NotificationRecipientEmployee", fields: [recipientEmployeeId], references: [id])
+
+  @@index([recipientUserId])
+  @@index([recipientEmployeeId])
+  @@index([audienceType, audienceId])
+  @@index([status, scheduledFor])
+  @@index([relatedEntityType, relatedEntityId])
+  @@map("notifications")
+}
+
+model AiSuggestion {
+  id                  String                 @id @default(uuid())
+  suggestionType      AiSuggestionType       @map("suggestion_type")
+  sourceType          AiSuggestionSourceType @map("source_type")
+  sourceId            String                 @map("source_id")
+  status              AiSuggestionStatus     @default(PENDING_REVIEW)
+  title               String
+  summary             String?
+  confidenceScore     Decimal?               @db.Decimal(5, 4) @map("confidence_score")
+  modelName           String?                @map("model_name")
+  promptVersion       String?                @map("prompt_version")
+  inputPayload        Json?                  @map("input_payload")
+  outputPayload       Json?                  @map("output_payload")
+  reviewNote          String?                @map("review_note")
+  reviewedByUserId    String?                @map("reviewed_by_user_id")
+  reviewedAt          DateTime?              @map("reviewed_at")
+  appliedAt           DateTime?              @map("applied_at")
+  workflowInstanceId  String?                @map("workflow_instance_id")
+  createdById         String?                @map("created_by_id")
+  updatedById         String?                @map("updated_by_id")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+  reviewedByUser      User?                  @relation("AiSuggestionReviewer", fields: [reviewedByUserId], references: [id])
+  workflowInstance    WorkflowInstance?      @relation(fields: [workflowInstanceId], references: [id])
+
+  @@index([sourceType, sourceId])
+  @@index([status, createdAt])
+  @@index([reviewedByUserId])
+  @@index([workflowInstanceId])
+  @@map("ai_suggestions")
+}
+
+model SystemEvent {
+  id               String            @id @default(uuid())
+  eventKey         String            @unique @map("event_key")
+  aggregateType    String            @map("aggregate_type")
+  aggregateId      String            @map("aggregate_id")
+  eventType        String            @map("event_type")
+  status           SystemEventStatus @default(PENDING)
+  payload          Json
+  headers          Json?
+  occurredAt       DateTime          @default(now()) @map("occurred_at")
+  availableAt      DateTime          @default(now()) @map("available_at")
+  processedAt      DateTime?         @map("processed_at")
+  retryCount       Int               @default(0) @map("retry_count")
+  errorMessage     String?           @map("error_message")
+  correlationId    String?           @map("correlation_id")
+  causationId      String?           @map("causation_id")
+  publishedBy      String?           @map("published_by")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  @@index([aggregateType, aggregateId])
+  @@index([status, availableAt])
+  @@index([eventType, occurredAt])
+  @@index([correlationId])
+  @@map("system_events")
+}

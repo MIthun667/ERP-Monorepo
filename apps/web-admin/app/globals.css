@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  --app-bg: #f4f6f8;
+  --app-fg: #0f1720;
+  --app-muted: #5b6574;
+  --app-border: #d7dde4;
+  --app-border-strong: #c4cdd7;
+  --app-panel: #ffffff;
+  --app-panel-muted: #f8fafb;
+  --app-accent: #0f5f8f;
+  --app-accent-soft: #e8f1f7;
+  --app-success: #226646;
+  --app-warning: #8a6512;
+  --app-danger: #aa2e25;
+  --sidebar-width: 17.5rem;
+  --sidebar-collapsed-width: 5.25rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family:
+    "Segoe UI",
+    "Helvetica Neue",
+    "Arial Nova",
+    Arial,
+    sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(15, 95, 143, 0.16);
+}
+
+.app-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #c2cad4 transparent;
+}
+
+.app-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.app-scrollbar::-webkit-scrollbar-thumb {
+  background: #c2cad4;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}

@@ -1,41 +1,65 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+node_modules
+.pnpm-store
+.turbo
+dist
+coverage
+.next
+out
+.cache
 .DS_Store
-*.pem
+*.log
+.env
+.env.local
+.env.*.local
+!.env.example
+db/data
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# --- added when publishing: keep data, weights and secrets out of the repo ---
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+.next/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+wandb/
+mlruns/
+checkpoints/
+logs/
+*.log
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.h5
+*.onnx
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.zip
+*.tar
+*.gz
+*.7z
+*.rar
+*.mp4
+*.nii
+*.dcm
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.parquet
+*.arrow
+*.jsonl
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.bmp

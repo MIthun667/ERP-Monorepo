@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "moduleDetection": "force",
+    "baseUrl": ".",
+    "paths": {
+      "@erp/shared-types": ["packages/shared-types/src/index.ts"],
+      "@erp/shared-utils": ["packages/shared-utils/src/index.ts"],
+      "@erp/ui": ["packages/ui/src/index.ts"]
+    }
+  }
+}
